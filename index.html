@@ -1,0 +1,1409 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Espacio de Repaso - FICDE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ficde-azul-dark: #134252;
+            --ficde-azul-light: #2c5c6e;
+            --ficde-naranja: #e68161;
+            --ficde-naranja-hover: #ff9f85;
+            --tarjeta-bg: #f0f4f5;
+            --input-bg: #e2e8eb;
+            --texto-principal: #0f2d38;
+            --texto-secundario: #4a636e;
+            --verde-exito: #2e7d32;
+            --verde-bg: #c8e6c9;
+            --rojo-error: #c62828;
+            --naranja-bg: #ffe0b2;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, var(--ficde-azul-dark) 0%, #0a252e 100%);
+            min-height: 100vh;
+            color: var(--texto-principal);
+            padding: 20px;
+            background-attachment: fixed;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            padding: 15px 30px;
+            border-radius: 16px;
+            margin-bottom: 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo-img { height: 50px; width: auto; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3)); }
+
+        .module-tag {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .welcome-card {
+            background: var(--tarjeta-bg);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+            border-bottom: 6px solid var(--ficde-naranja);
+            margin-bottom: 30px;
+        }
+
+        .welcome-title {
+            color: var(--ficde-azul-dark);
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            font-weight: 800;
+        }
+
+        .fede-avatar-large {
+            width: 140px; height: 140px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            padding: 5px;
+            box-shadow: 0 10px 25px rgba(230, 129, 97, 0.5);
+            cursor: pointer;
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+
+        .fede-avatar-large:hover { transform: scale(1.1); }
+
+        .fede-avatar-large img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 4px solid white;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .block-card {
+            background: var(--tarjeta-bg);
+            padding: 30px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            border: 2px solid transparent;
+        }
+
+        .block-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--ficde-naranja);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            font-size: 3rem; margin-bottom: 15px;
+            background: rgba(19, 66, 82, 0.1);
+            width: 70px; height: 70px;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 50%; color: var(--ficde-azul-dark);
+        }
+
+        .block-title { color: var(--ficde-azul-dark); font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+
+        .block-desc { color: var(--texto-secundario); font-size: 0.9rem; line-height: 1.5; }
+
+        .activity-screen {
+            display: none;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .activity-screen.active { display: grid; }
+
+        .tutor-sidebar {
+            background: var(--ficde-azul-light);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            position: sticky; top: 20px;
+        }
+
+        .tutor-bubble {
+            background: rgba(255,255,255,0.95);
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            color: var(--ficde-azul-dark);
+            margin-top: 20px;
+            position: relative;
+            text-align: left;
+        }
+
+        .tutor-bubble::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            border-width: 0 10px 10px;
+            border-style: solid;
+            border-color: transparent transparent rgba(255,255,255,0.95);
+            transform: translateX(-50%);
+        }
+
+        .activity-content {
+            background: var(--tarjeta-bg);
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 500px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .act-badge {
+            background: var(--ficde-naranja);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .act-title { font-size: 1.8rem; color: var(--ficde-azul-dark); margin: 15px 0; font-weight: 800; }
+
+        .act-instruction { font-size: 1.1rem; color: var(--texto-secundario); margin-bottom: 30px; }
+
+        .student-input {
+            width: 100%;
+            height: 150px;
+            padding: 20px;
+            background: var(--input-bg);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            color: var(--ficde-azul-dark);
+            transition: all 0.3s;
+        }
+
+        .student-input:focus { background: white; border-color: var(--ficde-naranja); outline: none; }
+
+        .fill-input {
+            border: none;
+            border-bottom: 2px solid var(--ficde-naranja);
+            background: transparent;
+            font-weight: 700;
+            color: var(--ficde-azul-dark);
+            text-align: center;
+            width: 150px;
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 18px;
+            margin-top: 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            cursor: pointer;
+            background: linear-gradient(90deg, var(--ficde-naranja), #ff9f85);
+            color: white;
+            box-shadow: 0 6px 20px rgba(230, 129, 97, 0.4);
+            transition: transform 0.2s;
+        }
+
+        .btn-action:hover { transform: translateY(-3px); }
+
+        .btn-back {
+            background: transparent;
+            color: var(--texto-secundario);
+            box-shadow: none;
+            border: 2px solid #ccc;
+            margin-top: 15px;
+        }
+
+        .btn-back:hover { background: #e0e0e0; color: var(--ficde-azul-dark); }
+
+        .traffic-row, .checklist-item {
+            background: white;
+            margin-bottom: 12px;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .traffic-row:hover, .checklist-item:hover { border-color: var(--ficde-naranja); transform: translateX(5px); }
+
+        .traffic-btn {
+            width: 35px; height: 35px;
+            border-radius: 50%; border: 2px solid #ddd;
+            cursor: pointer;
+            opacity: 0.3;
+        }
+
+        .traffic-btn.active { opacity: 1; transform: scale(1.2); border-color: var(--ficde-azul-dark); }
+
+        .bg-green { background: #4CAF50; }
+
+        .bg-yellow { background: #FFC107; }
+
+        .bg-red { background: #f44336; }
+
+        .check-box {
+            width: 24px; height: 24px;
+            border: 2px solid #ccc;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+
+        .checklist-item.selected { border-color: var(--ficde-naranja); background: #fff5f0; }
+
+        .checklist-item.selected .check-box { background: var(--ficde-naranja); border-color: var(--ficde-naranja); color: white; }
+
+        .feedback-area {
+            margin-top: 30px;
+            padding: 25px;
+            border-radius: 12px;
+            display: none;
+            animation: slideUp 0.4s;
+        }
+
+        .feedback-success { background: var(--verde-bg); color: #1b5e20; border-left: 6px solid var(--verde-exito); }
+
+        .feedback-retry { background: var(--naranja-bg); color: #bf360c; border-left: 6px solid #ef6c00; }
+
+        .feedback-fail { background: #cfd8dc; color: #37474f; border-left: 6px solid #455a64; }
+
+        #musicToggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--ficde-naranja);
+            color: white;
+            border: none;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 768px) {
+            .activity-screen { grid-template-columns: 1fr; }
+            .tutor-sidebar { display: flex; align-items: center; gap: 20px; }
+            .fede-avatar-large { width: 80px; height: 80px; }
+            .tutor-bubble::after { display: none; }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- AUDIOS MP3 -->
+    <audio id="bgMusic" loop preload="auto">
+        <source src="chill-study-desk-focus-concentration-lofi-451180.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="saludoInicial" preload="auto" src="saludoinicial.mp3"></audio>
+    <audio id="mensaje1Ejercicios" preload="auto" src="mensaje1ejercicios.mp3"></audio>
+    <audio id="mensaje2Ejercicios" preload="auto" src="mensaje2ejercicios.mp3"></audio>
+    <audio id="mensaje3Ejercicios" preload="auto" src="mensaje3ejercicios.mp3"></audio>
+    <audio id="mensaje4Ejercicios" preload="auto" src="mensaje4ejercicios.mp3"></audio>
+    <audio id="respuestaCorrecta" preload="auto" src="respuestacorrecta.mp3"></audio>
+    <audio id="primerError" preload="auto" src="primererror.mp3"></audio>
+    <audio id="segundoError" preload="auto" src="segundoerror.mp3"></audio>
+    <audio id="loLograste" preload="auto" src="lolograste.mp3"></audio>
+
+    <audio id="hoverSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2571/2571-preview.m4a"></audio>
+    <audio id="clickSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.m4a"></audio>
+    <audio id="successSound" preload="auto" src="https://assets.mixkit.co/active_storage/sfx/1435/1435-preview.m4a"></audio>
+
+    <button id="musicToggle" onclick="toggleMusic()">🔇</button>
+
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <img src="logo.png" alt="FICDE" class="logo-img" onerror="this.style.display='none'; document.getElementById('altLogo').style.display='block'">
+                <h2 id="altLogo" style="display:none; color:white; font-weight:800;">FICDE</h2>
+            </div>
+            <div class="module-tag">Módulo Derechos Reales</div>
+        </header>
+
+        <div id="selectionScreen">
+            <div class="welcome-card">
+                <div class="fede-avatar-large" onclick="playAudio('saludoInicial')">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <h1 class="welcome-title">Espacio de Repaso Interactivo</h1>
+                <p style="color: var(--texto-secundario); font-size: 1.1rem;">Donde el conocimiento se convierte en acción</p>
+            </div>
+
+            <div class="blocks-grid">
+                <div class="block-card" onclick="startModule('sintesis')">
+                    <div class="block-icon">🧠</div>
+                    <div class="block-title">Síntesis</div>
+                    <div class="block-desc">Bienes, posesión, clasificación y diferencia con tenencia.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('analisis')">
+                    <div class="block-icon">🔍</div>
+                    <div class="block-title">Análisis Crítico</div>
+                    <div class="block-desc">Bienes, clasificación jurídica, posesión legítima e ilegítima, buena fe y tenencia aplicados a situaciones prácticas.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('escenarios')">
+                    <div class="block-icon">🎬</div>
+                    <div class="block-title">Escenarios</div>
+                    <div class="block-desc">Bienes, posesión, buena fe, vicios, tenencia y pérdida aplicados a situaciones reales.</div>
+                </div>
+
+                <div class="block-card" onclick="startModule('practica')">
+                    <div class="block-icon">⚡</div>
+                    <div class="block-title">Práctica</div>
+                    <div class="block-desc">Aplicación operativa de clasificación de bienes, posesión, buena fe, vicios, pérdida y modos de adquisición en situaciones profesionales.</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="activityScreen" class="activity-screen">
+            <div class="tutor-sidebar">
+                <div class="fede-avatar-large" style="width: 100px; height: 100px; border-color: var(--ficde-naranja);" onclick="replayTutorMessage()">
+                    <img src="personaje.gif" alt="Fede">
+                </div>
+                <div style="flex:1;">
+                    <h3 style="color:var(--ficde-naranja); margin-bottom:5px;">Tutor Fede</h3>
+                    <div class="tutor-bubble" id="tutorMessage"></div>
+                </div>
+            </div>
+
+            <div class="activity-content" id="activityContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GESTIÓN DE AUDIO MP3 =====
+        const audioFiles = {
+            saludoInicial: document.getElementById('saludoInicial'),
+            mensaje1: document.getElementById('mensaje1Ejercicios'),
+            mensaje2: document.getElementById('mensaje2Ejercicios'),
+            mensaje3: document.getElementById('mensaje3Ejercicios'),
+            mensaje4: document.getElementById('mensaje4Ejercicios'),
+            correcto: document.getElementById('respuestaCorrecta'),
+            error1: document.getElementById('primerError'),
+            error2: document.getElementById('segundoError'),
+            lolograste: document.getElementById('loLograste')
+        };
+
+        function playAudio(audioKey) {
+            if (audioFiles[audioKey]) {
+                audioFiles[audioKey].currentTime = 0;
+                audioFiles[audioKey].play().catch(err => console.log('Error al reproducir audio:', err));
+            }
+        }
+
+        const bgMusic = document.getElementById('bgMusic');
+        const clickSoundEl = document.getElementById('clickSound');
+        const successSoundEl = document.getElementById('successSound');
+        const hoverSoundEl = document.getElementById('hoverSound');
+
+        let musicOn = false;
+        let audioUnlocked = false;
+
+        function unlockAudio() {
+            if (audioUnlocked) return;
+            Object.values(audioFiles).forEach(a => {
+                a.volume = 0;
+                const p = a.play();
+                if (p) p.then(() => { a.pause(); a.currentTime = 0; a.volume = 1; }).catch(()=>{});
+            });
+            audioUnlocked = true;
+        }
+
+        document.addEventListener('pointerdown', unlockAudio, { once: true });
+        document.addEventListener('keydown', unlockAudio, { once: true });
+
+        function toggleMusic() {
+            unlockAudio();
+            if (!musicOn) {
+                bgMusic.volume = 0.1;
+                bgMusic.play().catch(() => {});
+                document.getElementById('musicToggle').innerText = '🎵';
+            } else {
+                bgMusic.pause();
+                document.getElementById('musicToggle').innerText = '🔇';
+            }
+            musicOn = !musicOn;
+        }
+
+        function playSound(type) {
+            if (!audioUnlocked) return;
+            try {
+                if (type === 'click') { clickSoundEl.currentTime=0; clickSoundEl.volume=0.8; clickSoundEl.play().catch(()=>{}); }
+                if (type === 'success') { successSoundEl.currentTime=0; successSoundEl.volume=0.8; successSoundEl.play().catch(()=>{}); }
+                if (type === 'hover') { hoverSoundEl.currentTime=0; hoverSoundEl.volume=0.2; hoverSoundEl.play().catch(()=>{}); }
+            } catch (e) {}
+        }
+
+        function wireUiSounds() {
+            document.querySelectorAll('.block-card, .btn-action, .checklist-item, .traffic-row, .fede-avatar-large').forEach(el => {
+                if (el.dataset.sound === '1') return;
+                el.dataset.sound = '1';
+                el.addEventListener('mouseenter', () => playSound('hover'));
+                el.addEventListener('click', () => playSound('click'));
+            });
+        }
+
+        window.addEventListener('load', wireUiSounds);
+
+        // ===== NORMALIZACIÓN DE TEXTO =====
+        function normalizar(txt) {
+            return txt.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        // ===== ACTIVIDADES =====
+        const modules = {
+            sintesis: [
+                {
+                    type: 'text',
+                    badge: 'Clasificación jurídica de los bienes',
+                    title: 'Bienes muebles e inmuebles',
+                    instruction: 'Explicá qué diferencia a los bienes muebles de los bienes inmuebles según su naturaleza jurídica.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('desplaz')) c++;
+                        if (v.includes('fij')) c++;
+                        if (v.includes('natur')) c++;
+                        if (v.includes('caracteriz')) c++;
+                        if (v.includes('inmuebl')) c++;
+                        if (v.includes('principi')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en si pueden trasladarse sin destruirse.',
+                    explanation: 'Los bienes muebles se caracterizan por su desplazamiento sin destrucción, mientras que los inmuebles responden al principio de fijeza por su naturaleza.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Clasificación interna de bienes muebles',
+                    title: 'Fungibles y no fungibles',
+                    instruction: 'Explicá qué son las cosas fungibles y en qué se diferencian de las no fungibles.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('sustitucion')) c++;
+                        if (v.includes('gener')) c++;
+                        if (v.includes('individual')) c++;
+                        if (v.includes('admiten')) c++;
+                        if (v.includes('cantid')) c++;
+                        if (v.includes('propi')) c++;
+                        if (v.includes('reemplaz')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si pueden reemplazarse por otras iguales.',
+                    explanation: 'Las cosas fungibles admiten sustitución por otras del mismo género y cantidad; las no fungibles poseen individualidad propia y no pueden reemplazarse.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elementos de la posesión',
+                    title: 'Identificación de componentes',
+                    instruction: 'Marcá los elementos que integran la posesión.',
+                    items: [
+                        { text: 'Animus', correct: true },
+                        { text: 'Título', correct: false },
+                        { text: 'Representación', correct: false },
+                        { text: 'Corpus', correct: true }
+                    ],
+                    tutor: 'Recordá que uno es material y el otro intencional.',
+                    explanation: 'La posesión requiere corpus como poder de hecho y animus como intención de comportarse como titular.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Posesión legítima',
+                    title: 'Fundamento legal',
+                    instruction: 'Responde brevemente¿ cuándo la posesión es considerada legítima?.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('derech')) c++;
+                        if (v.includes('real')) c++;
+                        if (v.includes('titul')) c++;
+                        if (v.includes('mod')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('constituid')) c++;
+                        if (v.includes('ley')) c++;
+                        if (v.includes('conform')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en conformidad con el ordenamiento jurídico.',
+                    explanation: 'La posesión es legítima cuando implica ejercicio de un derecho real constituido con título y modo conforme a la ley.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Clasificación de la posesión',
+                    title: 'Buena y mala fe',
+                    instruction: 'Completar la frase',
+                    blanks: ['buena fe', 'mala fe'],
+                    tutor: 'Pensá en el conocimiento o desconocimiento del vicio.',
+                    explanation: 'La buena fe surge por error excusable; la mala fe por conocimiento de la ilegitimidad.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Diferencia entre posesión y tenencia',
+                    title: 'Elemento subjetivo',
+                    instruction: '¿Cuál es la diferencia central entre posesión y tenencia?.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('domini')) c++;
+                        if (v.includes('representacion')) c++;
+                        if (v.includes('reconocimient')) c++;
+                        if (v.includes('exist')) c++;
+                        if (v.includes('derech')) c++;
+                        if (v.includes('superior')) c++;
+                        if (v.includes('poseedor')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si se reconoce un derecho superior.',
+                    explanation: 'En la posesión existe animus domini; en la tenencia hay reconocimiento de un derecho superior y representación del poseedor.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Vicios de la posesión en inmuebles',
+                    title: 'Identificación',
+                    instruction: 'Marcá los vicios propios de la posesión de inmuebles.',
+                    items: [
+                        { text: 'Abuso de confianza', correct: true },
+                        { text: 'Clandestinidad', correct: true },
+                        { text: 'Violencia', correct: true },
+                        { text: 'Hurto', correct: false }
+                    ],
+                    tutor: 'Hurto corresponde a muebles.',
+                    explanation: 'En inmuebles los vicios son violencia, clandestinidad y abuso de confianza.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Conservación de la posesión',
+                    title: 'Requisito necesario',
+                    instruction: 'Explicá qué elemento es suficiente para conservar la posesión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('conservacion')) c++;
+                        if (v.includes('relacion')) c++;
+                        if (v.includes('poder')) c++;
+                        if (v.includes('bast')) c++;
+                        if (v.includes('subsist')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('impedido')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'No es necesario mantener siempre contacto físico.',
+                    explanation: 'Para la conservación basta el animus, ya que la relación de poder subsiste aunque el ejercicio esté impedido temporalmente.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Pérdida de la posesión',
+                    title: 'Identificación de causas',
+                    instruction: 'Marca afirmaciones correctas sobre pérdida de la posesión',
+                    items: [
+                        { text: 'La destrucción total de la cosa produce pérdida del corpus.', color: 'green' },
+                        { text: 'La simple ausencia transitoria extingue la posesión.', color: 'red' },
+                        { text: 'El abandono implica pérdida del animus.', color: 'green' },
+                        { text: 'El no uso extingue automáticamente el dominio.', color: 'red' }
+                    ],
+                    tutor: 'Analizá si se pierde corpus, animus o ambos.',
+                    explanation: 'La posesión se pierde por destrucción, desposesión o abandono, no por ausencia transitoria.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Modos de adquirir la posesión',
+                    title: 'Tradición',
+                    instruction: 'Responde brevemente¿qué es la tradición como modo de adquirir la posesión?.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('entreg')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('material')) c++;
+                        if (v.includes('poder')) c++;
+                        if (v.includes('hech')) c++;
+                        if (v.includes('otorg')) c++;
+                        if (v.includes('nuev')) c++;
+                        if (v.includes('poseedor')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Requiere intervención de quien entrega la cosa.',
+                    explanation: 'La tradición es la entrega mediante actos materiales que otorgan poder de hecho sobre la cosa al nuevo poseedor.'
+                }
+            ],
+            analisis: [
+                {
+                    type: 'text',
+                    badge: 'Clasificación aplicada de bienes',
+                    title: 'Análisis de caso práctico',
+                    instruction: 'Una persona instala paneles solares adheridos permanentemente al techo de su inmueble. Explicá cómo se clasifican jurídicamente y por qué.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('accesion')) c++;
+                        if (v.includes('adhesion')) c++;
+                        if (v.includes('fisic')) c++;
+                        if (v.includes('permanenci')) c++;
+                        if (v.includes('inmuebl')) c++;
+                        if (v.includes('integr')) c++;
+                        if (v.includes('principal')) c++;
+                        if (v.includes('panel')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si conservan autonomía o si se incorporan al inmueble.',
+                    explanation: 'Los paneles pasan a ser inmuebles por accesión debido a la adhesión física con carácter de permanencia, integrándose al inmueble principal.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Posesión ilegítima',
+                    title: 'Evaluación de buena o mala fe',
+                    instruction: 'Una persona adquiere un inmueble mediante un contrato con quien no era su verdadero titular, creyendo que era válido. Analizá si su posesión puede considerarse de buena fe y por qué.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('error')) c++;
+                        if (v.includes('excusabl')) c++;
+                        if (v.includes('buen')) c++;
+                        if (v.includes('fe')) c++;
+                        if (v.includes('ilegitim')) c++;
+                        if (v.includes('desconocimient')) c++;
+                        if (v.includes('posesion')) c++;
+                        if (v.includes('result')) c++;
+                        if (v.includes('juridic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Analizá si conocía o podía conocer el defecto.',
+                    explanation: 'Puede ser de buena fe si existió error excusable y desconocimiento de la ilegitimidad, aunque la posesión resulte jurídicamente ilegítima.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elementos constitutivos de la posesión',
+                    title: 'Identificación en situación concreta',
+                    instruction: 'En una ocupación efectiva de un terreno sin reconocer dueño, marcá qué elementos están presentes.',
+                    items: [
+                        { text: 'Representación', correct: false },
+                        { text: 'Corpus', correct: true },
+                        { text: 'Reconocimiento de derecho superior', correct: false },
+                        { text: 'Animus domini', correct: true }
+                    ],
+                    tutor: 'Verificá si existe intención de comportarse como titular.',
+                    explanation: 'Hay corpus por poder de hecho y animus domini por intención de ejercer derecho propio sin reconocimiento superior.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Tenencia',
+                    title: 'Cambio de causa',
+                    instruction: 'Explicá qué sucede jurídicamente cuando un tenedor decide comportarse como dueño sin título que lo habilite.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('interversion')) c++;
+                        if (v.includes('caus')) c++;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('alter')) c++;
+                        if (v.includes('unilateral')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('inequivoc')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si puede modificar unilateralmente su situación.',
+                    explanation: 'No puede alterar unilateralmente la causa; la interversión del título exige actos inequívocos que modifiquen el animus y la relación jurídica.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Conservación sin contacto físico',
+                    title: 'Suspensión temporal del corpus',
+                    instruction: 'El titular de una finca no puede ingresar durante varios meses por razones climáticas. Explicá si pierde la posesión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('conservacion')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('pierd')) c++;
+                        if (v.includes('subsist')) c++;
+                        if (v.includes('continu')) c++;
+                        if (v.includes('corpus')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Diferenciá conservar de ejercer.',
+                    explanation: 'No pierde la posesión si mantiene animus; la conservación no exige ejercicio continuo del corpus.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Pérdida de la posesión',
+                    title: 'Identificación de supuestos',
+                    instruction: 'Marca afirmaciones correctas sobre pérdida de la posesión',
+                    items: [
+                        { text: 'La ausencia breve extingue la posesión.', color: 'red' },
+                        { text: 'El abandono implica pérdida del animus.', color: 'green' },
+                        { text: 'La destrucción total elimina el corpus.', color: 'green' },
+                        { text: 'El simple no uso produce pérdida automática.', color: 'red' }
+                    ],
+                    tutor: 'Verificá si desaparece corpus o animus.',
+                    explanation: 'La pérdida ocurre por destrucción, desposesión o abandono, no por ausencia o no uso transitorio.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Tradición',
+                    title: 'Entrega con intervención del transmitente',
+                    instruction: 'Un propietario entrega voluntariamente un inmueble a otra persona mediante actos materiales. Explicá qué modo de adquisición se configura.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('tradicion')) c++;
+                        if (v.includes('entreg')) c++;
+                        if (v.includes('poder')) c++;
+                        if (v.includes('hech')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('material')) c++;
+                        if (v.includes('transfier')) c++;
+                        if (v.includes('adquirent')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Interviene quien transmite la cosa.',
+                    explanation: 'Se configura la tradición, que implica entrega mediante actos materiales que transfieren poder de hecho al adquirente.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Elementos presentes en ocupación directa',
+                    title: 'Identificación de posesión',
+                    instruction: 'Una persona ocupa un terreno y declara que lo considera propio. Marcá qué elementos están presentes.',
+                    items: [
+                        { text: 'Reconocimiento de derecho superior', correct: false },
+                        { text: 'Corpus', correct: true },
+                        { text: 'Representación', correct: false },
+                        { text: 'Animus domini', correct: true }
+                    ],
+                    tutor: 'Analizá si actúa como titular sin reconocer a otro.',
+                    explanation: 'Existe corpus por poder de hecho y animus domini por intención de ejercer derecho propio.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Buena fe y presunción',
+                    title: 'Análisis probatorio',
+                    instruction: 'Explicá si la buena fe en la posesión admite prueba en contrario y qué implica ello.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('presuncion')) c++;
+                        if (v.includes('prueb')) c++;
+                        if (v.includes('conocimient')) c++;
+                        if (v.includes('admit')) c++;
+                        if (v.includes('contrari')) c++;
+                        if (v.includes('vici')) c++;
+                        if (v.includes('ilegitim')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si es absoluta o relativa.',
+                    explanation: 'La buena fe se presume pero admite prueba en contrario, pudiendo demostrarse conocimiento del vicio o ilegitimidad.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Clasificación de bienes',
+                    title: 'Aplicación práctica',
+                    instruction: 'Marca afirmaciones correctas sobre clasificación de bienes',
+                    items: [
+                        { text: 'Un edificio es inmueble por naturaleza.', color: 'green' },
+                        { text: 'Un bien mueble nunca puede incorporarse a un inmueble.', color: 'red' },
+                        { text: 'La fijeza es criterio central en los inmuebles.', color: 'green' },
+                        { text: 'Una construcción fija puede ser inmueble por accesión.', color: 'green' }
+                    ],
+                    tutor: 'Revisá los criterios de fijeza y adhesión.',
+                    explanation: 'Los inmuebles se determinan por fijeza natural o por accesión mediante incorporación permanente.'
+                }
+            ],
+            escenarios: [
+                {
+                    type: 'text',
+                    badge: 'Incorporación de bienes al inmueble',
+                    title: 'Análisis de accesión',
+                    instruction: 'Un propietario instala una estructura fija de hierro anclada con base de cemento en su terreno. Analizá si conserva carácter de bien mueble o si cambia su naturaleza jurídica y por qué.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('accesion')) c++;
+                        if (v.includes('adhesion')) c++;
+                        if (v.includes('permanenci')) c++;
+                        if (v.includes('transform')) c++;
+                        if (v.includes('inmuebl')) c++;
+                        if (v.includes('integr')) c++;
+                        if (v.includes('juridic')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Evaluá si puede retirarse sin alterar el inmueble.',
+                    explanation: 'Se transforma en inmueble por accesión al existir adhesión física con permanencia, integrándose jurídicamente al terreno.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Conductas en posesión ilegítima',
+                    title: 'Identificación de buena o mala fe',
+                    instruction: 'Marca conductas correctas respecto de la buena fe posesoria',
+                    items: [
+                        { text: 'La buena fe no admite prueba en contrario.', color: 'red' },
+                        { text: 'La posesión siempre es de mala fe cuando es ilegítima.', color: 'red' },
+                        { text: 'El conocimiento del defecto excluye la buena fe.', color: 'green' },
+                        { text: 'Quien ignora el vicio por error excusable puede ser poseedor de buena fe.', color: 'green' }
+                    ],
+                    tutor: 'Analizá si existe error excusable o conocimiento del vicio.',
+                    explanation: 'La buena fe depende del error excusable y se excluye ante conocimiento de la ilegitimidad.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Cambio de comportamiento del tenedor',
+                    title: 'Interversión del título',
+                    instruction: 'Un locatario decide no pagar más alquiler y comienza a comportarse públicamente como dueño. Explicá si esa conducta modifica automáticamente su situación jurídica.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('interversion')) c++;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('caus')) c++;
+                        if (v.includes('modific')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('inequivoc')) c++;
+                        if (v.includes('derech')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá si puede cambiar unilateralmente la relación.',
+                    explanation: 'No modifica automáticamente su situación; la interversión requiere actos inequívocos que alteren la causa y el animus conforme a derecho.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Vicios en la posesión de inmuebles',
+                    title: 'Identificación en caso práctico',
+                    instruction: 'Una persona ingresa de noche a un inmueble desocupado sin autorización. Marcá qué vicios podrían configurarse.',
+                    items: [
+                        { text: 'Clandestinidad', correct: true },
+                        { text: 'Título suficiente', correct: false },
+                        { text: 'Violencia', correct: true },
+                        { text: 'Abuso de confianza', correct: false }
+                    ],
+                    tutor: 'Observá cómo se obtuvo la posesión.',
+                    explanation: 'El ingreso oculto configura clandestinidad y puede implicar violencia si hubo fuerza física o moral.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Evaluación de buena fe',
+                    title: 'Error excusable',
+                    instruction: 'Explicá qué circunstancias permiten considerar que un poseedor actúa de buena fe.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('error')) c++;
+                        if (v.includes('excusabl')) c++;
+                        if (v.includes('conocimient')) c++;
+                        if (v.includes('ilegitim')) c++;
+                        if (v.includes('buen')) c++;
+                        if (v.includes('fe')) c++;
+                        if (v.includes('ausenci')) c++;
+                        if (v.includes('posesion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Analizá si conocía el defecto jurídico.',
+                    explanation: 'Existe buena fe cuando hay error excusable y ausencia de conocimiento sobre la ilegitimidad de la posesión.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Pérdida de la posesión',
+                    title: 'Identificación de causas jurídicas',
+                    instruction: 'Marcá las causas que generan pérdida de la posesión.',
+                    items: [
+                        { text: 'Abandono', correct: true },
+                        { text: 'Destrucción total', correct: true },
+                        { text: 'Ausencia temporal', correct: false },
+                        { text: 'Desposesión por tercero', correct: true }
+                    ],
+                    tutor: 'Evaluá si desaparece corpus o animus.',
+                    explanation: 'La pérdida se produce por abandono, destrucción o desposesión, no por simple ausencia.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Modo de adquisición',
+                    title: 'Tradición como acto bilateral',
+                    instruction: 'Explicá por qué la tradición se considera un modo de adquisición que requiere intervención del transmitente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('entreg')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('material')) c++;
+                        if (v.includes('transmision')) c++;
+                        if (v.includes('tradicion')) c++;
+                        if (v.includes('implic')) c++;
+                        if (v.includes('requier')) c++;
+                        if (v.includes('intervencion')) c++;
+                        if (v.includes('transmitent')) c++;
+                        if (v.includes('produc')) c++;
+                        if (v.includes('poder')) c++;
+                        if (v.includes('hech')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en quién participa en el acto.',
+                    explanation: 'La tradición implica entrega mediante actos materiales y requiere intervención del transmitente para producir transmisión del poder de hecho.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Diferenciación posesión y tenencia',
+                    title: 'Aplicación práctica',
+                    instruction: 'Marca afirmaciones correctas sobre tenencia',
+                    items: [
+                        { text: 'El tenedor reconoce un derecho superior.', color: 'green' },
+                        { text: 'Tenencia y posesión son equivalentes jurídicamente.', color: 'red' },
+                        { text: 'El tenedor posee animus domini.', color: 'red' },
+                        { text: 'La posesión requiere animus domini.', color: 'green' }
+                    ],
+                    tutor: 'Verificá si existe reconocimiento de señorío superior.',
+                    explanation: 'La tenencia implica reconocimiento de derecho superior, mientras la posesión requiere animus domini.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Conservación de la posesión',
+                    title: 'Análisis operativo',
+                    instruction: 'Explicá si la imposibilidad momentánea de ejercer actos materiales implica pérdida automática de la posesión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('conservacion')) c++;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('implic')) c++;
+                        if (v.includes('perdid')) c++;
+                        if (v.includes('subsist')) c++;
+                        if (v.includes('mientr')) c++;
+                        if (v.includes('exist')) c++;
+                        if (v.includes('aunqu')) c++;
+                        if (v.includes('suspend')) c++;
+                        if (v.includes('material')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Diferenciá ejercer de conservar.',
+                    explanation: 'No implica pérdida automática; la conservación subsiste mientras exista animus, aunque se suspenda el ejercicio material.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Evaluación integral de una situación posesoria',
+                    title: 'Elementos a analizar',
+                    instruction: 'Ante una consulta sobre ocupación de inmueble, marcá los aspectos que debés analizar.',
+                    items: [
+                        { text: 'Existencia de título', correct: true },
+                        { text: 'Modo de adquisición', correct: true },
+                        { text: 'Intención del ocupante', correct: true },
+                        { text: 'Presencia de vicios', correct: true }
+                    ],
+                    tutor: 'Pensá en legitimidad, forma de adquisición y conducta.',
+                    explanation: 'El análisis integral exige verificar título, modo, vicios e intención para determinar legitimidad posesoria.'
+                }
+            ],
+            practica: [
+                {
+                    type: 'checklist',
+                    badge: 'Verificación jurídica de un bien',
+                    title: 'Identificación de naturaleza',
+                    instruction: 'Antes de asesorar sobre una operación inmobiliaria, marcá los criterios que debés analizar para clasificar correctamente un bien.',
+                    items: [
+                        { text: 'Valor económico', correct: false },
+                        { text: 'Posibilidad de desplazamiento', correct: true },
+                        { text: 'Adhesión permanente', correct: true },
+                        { text: 'Grado de fijeza', correct: true }
+                    ],
+                    tutor: 'Pensá en los criterios jurídicos, no comerciales.',
+                    explanation: 'La clasificación depende de desplazamiento, fijeza y adhesión permanente, no del valor económico.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Evaluación de posesión en asesoramiento',
+                    title: 'Determinación de legitimidad',
+                    instruction: 'Explicá qué debés verificar para determinar si una posesión es legítima antes de recomendar una operación.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('derech')) c++;
+                        if (v.includes('real')) c++;
+                        if (v.includes('titul')) c++;
+                        if (v.includes('mod')) c++;
+                        if (v.includes('verific')) c++;
+                        if (v.includes('existenci')) c++;
+                        if (v.includes('suficient')) c++;
+                        if (v.includes('conform')) c++;
+                        if (v.includes('ley')) c++;
+                        if (v.includes('ocupacion')) c++;
+                        if (v.includes('material')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'No alcanza con la ocupación material.',
+                    explanation: 'Debe verificarse la existencia de derecho real con título suficiente y modo conforme a ley, no solo la ocupación material.'
+                },
+                {
+                    type: 'blanks',
+                    badge: 'Elementos de la posesión',
+                    title: 'Aplicación conceptual',
+                    instruction: 'Completar la frase',
+                    blanks: ['corpus', 'animus domini'],
+                    tutor: 'Uno es material y el otro subjetivo.',
+                    explanation: 'El corpus implica poder de hecho y el animus domini la intención jurídica de titularidad.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Detección de vicios',
+                    title: 'Análisis de obtención de posesión',
+                    instruction: 'Marca afirmaciones correctas sobre vicios en inmuebles',
+                    items: [
+                        { text: 'El título suficiente es un vicio posesoria.', color: 'red' },
+                        { text: 'El abuso de confianza puede afectar la posesión.', color: 'green' },
+                        { text: 'El ingreso oculto puede configurar clandestinidad.', color: 'green' },
+                        { text: 'El uso de fuerza física puede constituir violencia.', color: 'green' }
+                    ],
+                    tutor: 'Observá cómo se obtuvo o retuvo la cosa.',
+                    explanation: 'Los vicios surgen por violencia, clandestinidad o abuso de confianza, no por existencia de título.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Evaluación de buena fe',
+                    title: 'Error excusable',
+                    instruction: 'Explicá qué circunstancias permiten considerar que un poseedor actúa de buena fe.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('error')) c++;
+                        if (v.includes('excusabl')) c++;
+                        if (v.includes('conocimient')) c++;
+                        if (v.includes('ilegitim')) c++;
+                        if (v.includes('exist')) c++;
+                        if (v.includes('buen')) c++;
+                        if (v.includes('fe')) c++;
+                        if (v.includes('ausenci')) c++;
+                        if (v.includes('sobr')) c++;
+                        if (v.includes('posesion')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Analizá si conocía el defecto jurídico.',
+                    explanation: 'Existe buena fe cuando hay error excusable y ausencia de conocimiento sobre la ilegitimidad de la posesión.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Pérdida de la posesión',
+                    title: 'Identificación de causas jurídicas',
+                    instruction: 'Marcá las causas que generan pérdida de la posesión.',
+                    items: [
+                        { text: 'Destrucción total', correct: true },
+                        { text: 'Ausencia temporal', correct: false },
+                        { text: 'Desposesión por tercero', correct: true },
+                        { text: 'Abandono', correct: true }
+                    ],
+                    tutor: 'Evaluá si desaparece corpus o animus.',
+                    explanation: 'La pérdida se produce por abandono, destrucción o desposesión, no por simple ausencia.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Modo de adquisición',
+                    title: 'Tradición como acto bilateral',
+                    instruction: 'Explicá por qué la tradición se considera un modo de adquisición que requiere intervención del transmitente.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('entreg')) c++;
+                        if (v.includes('act')) c++;
+                        if (v.includes('material')) c++;
+                        if (v.includes('transmision')) c++;
+                        if (v.includes('tradicion')) c++;
+                        if (v.includes('implic')) c++;
+                        if (v.includes('requier')) c++;
+                        if (v.includes('intervencion')) c++;
+                        if (v.includes('transmitent')) c++;
+                        if (v.includes('produc')) c++;
+                        if (v.includes('poder')) c++;
+                        if (v.includes('hech')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Pensá en quién participa en el acto.',
+                    explanation: 'La tradición implica entrega mediante actos materiales y requiere intervención del transmitente para producir transmisión del poder de hecho.'
+                },
+                {
+                    type: 'traffic',
+                    badge: 'Diferenciación posesión y tenencia',
+                    title: 'Aplicación práctica',
+                    instruction: 'Marca afirmaciones correctas sobre tenencia',
+                    items: [
+                        { text: 'Tenencia y posesión son equivalentes jurídicamente.', color: 'red' },
+                        { text: 'El tenedor reconoce un derecho superior.', color: 'green' },
+                        { text: 'La posesión requiere animus domini.', color: 'green' },
+                        { text: 'El tenedor posee animus domini.', color: 'red' }
+                    ],
+                    tutor: 'Verificá si existe reconocimiento de señorío superior.',
+                    explanation: 'La tenencia implica reconocimiento de derecho superior, mientras la posesión requiere animus domini.'
+                },
+                {
+                    type: 'text',
+                    badge: 'Conservación de la posesión',
+                    title: 'Análisis operativo',
+                    instruction: 'Explicá si la imposibilidad momentánea de ejercer actos materiales implica pérdida automática de la posesión.',
+                    validation: (raw) => {
+                        const v = normalizar(raw);
+                        let c = 0;
+                        if (v.includes('conservacion')) c++;
+                        if (v.includes('animus')) c++;
+                        if (v.includes('ejercici')) c++;
+                        if (v.includes('implic')) c++;
+                        if (v.includes('perdid')) c++;
+                        if (v.includes('subsist')) c++;
+                        if (v.includes('mientr')) c++;
+                        if (v.includes('exist')) c++;
+                        if (v.includes('aunqu')) c++;
+                        if (v.includes('suspend')) c++;
+                        if (v.includes('material')) c++;
+                        return c >= 2;
+                    },
+                    tutor: 'Diferenciá ejercer de conservar.',
+                    explanation: 'No implica pérdida automática; la conservación subsiste mientras exista animus, aunque se suspenda el ejercicio material.'
+                },
+                {
+                    type: 'checklist',
+                    badge: 'Evaluación integral de una situación posesoria',
+                    title: 'Elementos a analizar',
+                    instruction: 'Ante una consulta sobre ocupación de inmueble, marcá los aspectos que debés analizar.',
+                    items: [
+                        { text: 'Modo de adquisición', correct: true },
+                        { text: 'Existencia de título', correct: true },
+                        { text: 'Presencia de vicios', correct: true },
+                        { text: 'Intención del ocupante', correct: true }
+                    ],
+                    tutor: 'Pensá en legitimidad, forma de adquisición y conducta.',
+                    explanation: 'El análisis integral exige verificar título, modo, vicios e intención para determinar legitimidad posesoria.'
+                }
+            ]
+        };
+
+        let currentModule = '';
+        let currentIndex = 0;
+        let attemptCount = 0;
+        let lastAudioModule = null;
+
+        // ===== MAPEO DE MÓDULOS A AUDIOS =====
+        const moduloAudioMap = {
+            'sintesis': 'mensaje1',
+            'analisis': 'mensaje2',
+            'escenarios': 'mensaje3',
+            'practica': 'mensaje4'
+        };
+
+        function startModule(id) {
+            playSound('click');
+            currentModule = id;
+            currentIndex = 0;
+            attemptCount = 0;
+            lastAudioModule = id;
+
+            // Reproducir el audio del módulo correspondiente
+            const audioKey = moduloAudioMap[id];
+            if (audioKey) {
+                playAudio(audioKey);
+            }
+
+            document.getElementById('selectionScreen').style.display = 'none';
+            document.getElementById('activityScreen').classList.add('active');
+
+            setTimeout(loadActivity, 300);
+        }
+
+        function loadActivity() {
+            attemptCount = 0;
+
+            if (currentIndex >= modules[currentModule].length) {
+                // Reproducir "lolograste.mp3" al terminar TODAS las preguntas
+                playAudio('lolograste');
+                playSound('success');
+                alert('¡Excelente! Completaste este bloque.');
+                setTimeout(() => {
+                    location.reload();
+                }, 2000);
+                return;
+            }
+
+            const data = modules[currentModule][currentIndex];
+            const container = document.getElementById('activityContainer');
+
+            const msg = `Pregunta ${currentIndex + 1} de ${modules[currentModule].length}: ${data.tutor}`;
+            document.getElementById('tutorMessage').innerText = msg;
+
+            let html = `<span class="act-badge">${data.badge}</span>
+                        <h2 class="act-title">${data.title}</h2>
+                        <p class="act-instruction">${data.instruction}</p>`;
+
+            if (data.type === 'text') {
+                html += `<textarea id="txtInput" class="student-input" placeholder="Escribe tu respuesta con tus palabras..."></textarea>`;
+            } else if (data.type === 'blanks') {
+                html += `<div style="font-size:1.2rem; line-height:2.5;">`;
+                data.blanks.forEach((b, i) => {
+                    html += `${i + 1}. <input type="text" class="fill-input" data-ans="${b}"> <br>`;
+                });
+                html += `</div>`;
+            } else if (data.type === 'traffic') {
+                data.items.forEach((item, i) => {
+                    html += `<div class="traffic-row" id="row-${i}">
+                                <span>${item.text}</span>
+                                <div style="display:flex; gap:10px;">
+                                    <div class="traffic-btn bg-green" onclick="selTraffic(${i}, 'green')"></div>
+                                    <div class="traffic-btn bg-yellow" onclick="selTraffic(${i}, 'yellow')"></div>
+                                    <div class="traffic-btn bg-red" onclick="selTraffic(${i}, 'red')"></div>
+                                </div>
+                            </div>`;
+                });
+            } else if (data.type === 'checklist') {
+                data.items.forEach((item) => {
+                    html += `<div class="checklist-item" onclick="toggleCheck(this)" data-correct="${item.correct}">
+                                <div class="check-box"></div>
+                                <span>${item.text}</span>
+                            </div>`;
+                });
+            }
+
+            html += `<div id="feedback" class="feedback-area"></div>
+                     <button id="btnCheck" class="btn-action" onclick="validate()">Verificar respuesta</button>
+                     <button class="btn-action btn-back" onclick="location.reload()">Salir al menú</button>`;
+
+            container.innerHTML = html;
+            wireUiSounds();
+        }
+
+        let trafficAns = {};
+
+        function selTraffic(idx, color) {
+            trafficAns[idx] = color;
+            const row = document.getElementById(`row-${idx}`);
+            row.querySelectorAll('.traffic-btn').forEach(b => b.classList.remove('active'));
+            row.querySelector(`.bg-${color}`).classList.add('active');
+            playSound('click');
+        }
+
+        function toggleCheck(el) {
+            el.classList.toggle('selected');
+            el.querySelector('.check-box').innerText = el.classList.contains('selected') ? '✓' : '';
+
+            if (el.classList.contains('selected')) {
+                el.style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.background = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.borderColor = 'var(--ficde-naranja)';
+                el.querySelector('.check-box').style.color = 'white';
+            } else {
+                el.style.borderColor = 'transparent';
+                el.querySelector('.check-box').style.background = 'transparent';
+                el.querySelector('.check-box').style.borderColor = '#ccc';
+            }
+
+            playSound('click');
+        }
+
+        function validate() {
+            const data = modules[currentModule][currentIndex];
+            const feedback = document.getElementById('feedback');
+            let isCorrect = false;
+
+            if (data.type === 'text') {
+                const val = document.getElementById('txtInput').value;
+                isCorrect = data.validation(val);
+            } else if (data.type === 'blanks') {
+                const inputs = document.querySelectorAll('.fill-input');
+                let hits = 0;
+                inputs.forEach(inp => {
+                    const v = normalizar(inp.value);
+                    const ans = normalizar(inp.dataset.ans);
+                    if (v.length > 1 && ans.startsWith(v.slice(0, Math.max(2, Math.min(v.length, ans.length))))) hits++;
+                });
+                isCorrect = (hits === data.blanks.length);
+            } else if (data.type === 'traffic') {
+                let hits = 0;
+                data.items.forEach((item, i) => { if (trafficAns[i] === item.color) hits++; });
+                isCorrect = (hits === data.items.length);
+            } else if (data.type === 'checklist') {
+                let correct = true;
+                document.querySelectorAll('.checklist-item').forEach(item => {
+                    const sel = item.classList.contains('selected');
+                    const should = item.dataset.correct === 'true';
+                    if (sel !== should) correct = false;
+                });
+                isCorrect = correct;
+            }
+
+            feedback.style.display = 'block';
+
+            if (isCorrect) {
+                playAudio('correcto');
+                playSound('success');
+                feedback.className = 'feedback-area feedback-success';
+                feedback.innerHTML = `<strong>¡Muy bien!</strong><br>${data.explanation}`;
+                document.getElementById('btnCheck').innerText = 'Siguiente pregunta →';
+                document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+            } else {
+                attemptCount++;
+
+                if (attemptCount < 2) {
+                    playAudio('error1');
+                    feedback.className = 'feedback-area feedback-retry';
+                    feedback.innerHTML = `<strong>Buen intento.</strong> Revisá tu respuesta. Pista: ${data.tutor}`;
+                } else {
+                    playAudio('error2');
+                    feedback.className = 'feedback-area feedback-fail';
+                    feedback.innerHTML = `<strong>No pasa nada, aprendamos juntos:</strong><br>${data.explanation}`;
+                    document.getElementById('btnCheck').innerText = 'Entendido, continuar →';
+                    document.getElementById('btnCheck').onclick = () => { currentIndex++; loadActivity(); };
+                }
+            }
+        }
+
+        function replayTutorMessage() {
+            // Replay del último audio de módulo reproducido
+            if (lastAudioModule) {
+                const audioKey = moduloAudioMap[lastAudioModule];
+                if (audioKey) {
+                    playAudio(audioKey);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
